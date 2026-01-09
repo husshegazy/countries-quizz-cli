@@ -2,9 +2,7 @@ import { createSignal, Match, Show, Switch } from "solid-js";
 import { render, useKeyboard, useRenderer } from "@opentui/solid";
 import { countries } from "./countries";
 
-process.env.DEBUG = "true";
-
-const EXAMPLES = countries;
+// process.env.DEBUG = "true";
 
 const InputTest = () => {
   const renderer = useRenderer();
@@ -20,25 +18,20 @@ const InputTest = () => {
     }
   });
 
-  const handleSelect = (idx: number) => {
-    console.log("Selected:", EXAMPLES.at(idx)?.name);
-    setSelected(idx);
+  const handleSelect = (code: number | string) => {
+    setSelected(code);
   };
 
-  const selectedScene = () =>
-    selected() === -1 ? "menu" : EXAMPLES.at(selected())?.scene;
+  const selectedCountry = selected === -1 ? "menu" : countries.code;
 
+  console.log("here", selectedCountry);
   return (
     <box border title="input">
       <Switch>
-        <Match when={selectedScene() === "diff-demo"}>
-          <text>diff</text>
-        </Match>
-        <Match when={selectedScene() === "line-number-demo"}>
-          <text>line number</text>
-        </Match>
-        <Match when={selectedScene() === "code-demo"}>
-          <text>code-demo</text>
+        <Match when={selected() !== -1}>
+          <text>
+            {countries.find((c) => c.code === selectedCountry)?.capital}
+          </text>
         </Match>
         <Match when={selected() === -1}>
           <box style={{ height: 100, backgroundColor: "#001122", padding: 1 }}>
@@ -56,7 +49,7 @@ const InputTest = () => {
               {selected()}
             </text>
             <box
-              title="Examples"
+              title="countries"
               style={{
                 border: true,
                 flexGrow: 1,
@@ -68,13 +61,14 @@ const InputTest = () => {
             >
               <select
                 focused
-                onSelect={(index) => {
-                  handleSelect(index);
+                onSelect={(code) => {
+                  console.log(code);
+                  handleSelect(code);
                 }}
-                options={EXAMPLES.map((ex, i) => ({
+                options={countries.map((ex, i) => ({
                   name: ex.name,
                   description: ex.description,
-                  value: i,
+                  value: ex.code,
                 }))}
                 style={{
                   height: "100%",
